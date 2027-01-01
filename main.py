@@ -1,4 +1,4 @@
-import json, os
+import json, os, sys, traceback
 
 import config
 from db import add_or_update_file_data
@@ -9,18 +9,18 @@ config.setup()
 # Functions
 def read_data_file():
     data_path = os.getenv("DATA_FILE_PATH")
+    print(f"[debug] path={data_path!r} cwd={os.getcwd()}")
     try:
-        f = open(data_path)
-        data = json.load(f)
-
+        with open(data_path, encoding="utf-8") as f:
+            data = json.load(f)
         if not data:
             print(f"File({data_path}) empty.")
-            exit()
-        
+            sys.exit(1)
         return data["cachedCounts"]
-    except:
-        print(f"Failed to load file: {data_path}")
-        exit()
+    except Exception as e:
+        print(f"Failed ({type(e).__name__}): {e}")
+        traceback.print_exc()
+        sys.exit(1)
 
 # Main process
 def start():
